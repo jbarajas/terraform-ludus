@@ -1,0 +1,53 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+
+packages:
+  - bash-completion
+  - bridge-utils
+  - ca-certificates
+  - cloud-initramfs-growroot
+  - curl
+  - dnsutils
+  - git
+  - htop
+  - jq
+  - lsb-release
+  - make
+  - net-tools
+  - parted
+  - qemu-guest-agent
+  - rsync
+  - tmux
+  - unzip
+  - vim
+
+write_files:
+  - path: /usr/local/bin/check-nested-virt
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      echo "== CPU virtualization flags =="
+      if egrep -wo 'vmx|svm' /proc/cpuinfo | sort -u; then
+        true
+      else
+        echo "No vmx/svm flags found. Confirm Azure VM size supports nested virtualization."
+      fi
+      echo
+      echo "== /dev/kvm =="
+      ls -l /dev/kvm || true
+      echo
+      echo "== KVM kernel modules =="
+      lsmod | egrep '(^kvm|kvm_intel|kvm_amd)' || true
+      echo
+      echo "== Disk layout =="
+      lsblk
+
+runcmd:
+  - [ systemctl, enable, --now, qemu-guest-agent ]
+  - [ sh, -c, 'modprobe kvm || true' ]
+  - [ sh, -c, 'modprobe kvm_intel || modprobe kvm_amd || true' ]
+  - [ sh, -c, 'growpart /dev/sda 1 || true' ]
+  - [ sh, -c, 'resize2fs /dev/sda1 || true' ]

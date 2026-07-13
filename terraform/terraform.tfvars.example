@@ -1,0 +1,58 @@
+# Copy this file to terraform.tfvars and edit values before running make apply.
+
+# AzureRM provider v4 needs this for plan/apply. You can also export ARM_SUBSCRIPTION_ID.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+
+location    = "eastus"
+name_prefix = "ludus-lab"
+
+# Requested size: 8 vCPU / 32 GiB RAM from the nested virtualization-capable Dsv3 series.
+# vm_size = "Standard_D8s_v3"
+vm_size = "Standard_B1ls"  # Smallest size for testing; change back to Standard_D8s_v3 when ready
+
+# Requested disk: 250 GiB Premium SSD OS disk.
+os_disk_size_gb              = 250
+os_disk_storage_account_type = "Premium_LRS"
+
+# Optional: use a separate data disk instead of putting all lab data on the OS disk.
+# data_disk_size_gb              = 250
+# data_disk_storage_account_type = "Premium_LRS"
+
+admin_username = "aiqlabs"
+
+# Paste one or more PUBLIC keys. Never paste a private key.
+ssh_public_keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA_REPLACE_ME user@example",
+]
+
+# Admin IP allowlist. Use /32 for a single IPv4 address.
+# These CIDRs can reach SSH 22 and Proxmox 8006.
+admin_source_cidrs = [
+  "193.186.4.234/32",
+]
+
+# User allowlist. These CIDRs can reach user_ports, which defaults to 8080.
+user_8080_source_cidrs = [
+  "193.186.4.234/32",
+]
+
+# Keep SSH and Proxmox admin-only.
+admin_ports = [22, 8006]
+
+# User-facing ports. Add more here if needed, for example [8080, 8443].
+user_ports = [8080]
+
+# Debian 13 image defaults. If your region rejects 13-gen2, list available images:
+# az vm image list --publisher Debian --offer debian-13 --all --location eastus --output table
+image_publisher = "Debian"
+image_offer     = "debian-13"
+image_sku       = "13-gen2"
+image_version   = "latest"
+
+# Nested virtualization/Proxmox compatibility defaults.
+secure_boot_enabled = false
+vtpm_enabled        = false
+
+tags = {
+  owner = "aiqlabs"
+}
